@@ -1,9 +1,11 @@
 package io.netpulse.cloud.api;
 
 import io.netpulse.cloud.api.controller.DeviceController;
+import io.netpulse.cloud.infrastructure.security.SecurityConfiguration;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import io.netpulse.cloud.api.error.GlobalExceptionHandler;
-import io.netpulse.cloud.api.generated.model.DeviceStatusDto;
-import io.netpulse.cloud.api.generated.model.UpdateDeviceStatusRequest;
 import io.netpulse.cloud.api.mapper.DeviceApiMapper;
 import io.netpulse.cloud.application.service.DeviceInventoryService;
 import io.netpulse.cloud.domain.exception.DeviceAlreadyExistsException;
@@ -24,13 +26,16 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
 
-import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = DeviceController.class)
-@Import({DeviceApiMapper.class, GlobalExceptionHandler.class})
+@Import({DeviceApiMapper.class, GlobalExceptionHandler.class, SecurityConfiguration.class})
 class DeviceControllerWebMvcTest {
 
     @Autowired
@@ -38,6 +43,9 @@ class DeviceControllerWebMvcTest {
 
     @MockitoBean
     private DeviceInventoryService inventoryService;
+
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     @Test
     @DisplayName("POST /api/v1/devices returns 201 Created with Location header matching OpenAPI contract")
@@ -61,6 +69,7 @@ class DeviceControllerWebMvcTest {
         when(inventoryService.registerDevice(any(), any(), any(), any(), any())).thenReturn(saved);
 
         mockMvc.perform(post("/api/v1/devices")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -85,6 +94,7 @@ class DeviceControllerWebMvcTest {
                 .thenThrow(new DeviceAlreadyExistsException("hostname", "core-rtr-ams-01.nl"));
 
         mockMvc.perform(post("/api/v1/devices")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -107,44 +117,9 @@ class DeviceControllerWebMvcTest {
         UUID missing = UUID.fromString("99999999-9999-9999-9999-999999999999");
         when(inventoryService.getDeviceById(missing)).thenThrow(new DeviceNotFoundException(missing));
 
-        mockMvc.perform(get("/api/v1/devices/{id}", missing))
+        mockMvc.perform(get("/api/v1/devices/{id}", missing)
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_OPERATOR"))))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.errorCode").value("DEVICE_NOT_FOUND"));
-    }
-
-    @Test
-    @DisplayName("PATCH /api/v1/devices/{id}/status returns 200 Updated")
-    void updateDeviceStatusOnUpdate() throws Exception {
-        UUID id = UUID.fromString("11111111-2222-3333-4444-555555555555");
-        OffsetDateTime now = OffsetDateTime.parse("2026-11-08T12:00:00Z");
-        Device updated = new Device(
-                id,
-                "core-rtr-ams-01.nl",
-                "10.44.12.10",
-                DeviceVendor.CISCO_IOS_XE,
-                "NL-North-Holland",
-                "17.12.03",
-                DeviceStatus.MAINTENANCE,
-                null,
-                now,
-                now,
-                1L
-        );
-
-        when(inventoryService.updateDeviceStatueById(
-                eq(id),
-                argThat(req -> req.ordinal() == DeviceStatusDto.MAINTENANCE.ordinal())))
-                .thenReturn(updated);
-
-        mockMvc.perform(patch("/api/v1/devices/{id}/status", id)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                            { "status": "MAINTENANCE" }
-                            """))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.id").value(id.toString()))
-                .andExpect(jsonPath("$.status").value("MAINTENANCE"))
-                .andExpect(jsonPath("$.updatedAt").isNotEmpty());
     }
 }

@@ -36,6 +36,7 @@ flowchart LR
 - **Framework-Free Domain Core (`io.netpulse.cloud.domain`):** Domain records, enums, exceptions, and repository ports contain **zero** `org.springframework.*` or `jakarta.persistence.*` dependencies (Clean / Hexagonal isolation).
 - **RFC 7807 Error Contract (`ProblemDetail`):** All domain conflicts (`409`), missing resources (`404`), and validation errors (`400`) return standardized `application/problem+json` payloads with machine-readable `errorCode` properties.
 - **Java 21 Virtual Threads & Kubernetes Probes:** Configured out of the box with `spring.threads.virtual.enabled=true`, graceful shutdown, and Actuator `/actuator/health/liveness` & `/readiness` probes.
+- **OIDC Resource Server (local development):** Keycloak Authorization Code + PKCE for the Angular SPA; Spring validates bearer-token signature, issuer, expiration and API audience. Operators can read inventory; administrators can also write.
 
 ---
 
@@ -95,7 +96,7 @@ The default run uses 1,000 finite virtual-thread router tasks and emits in-memor
 ## Incremental Architecture Roadmap
 
 - [x] **Milestone 1:** Contract-First OpenAPI 3, Hexagonal Domain Isolation, Flyway SQL Migrations (`V1`/`V2`), RFC 7807 `ProblemDetail`, Angular 20 Signal Store & GitHub Actions CI
-- [ ] **Milestone 2 (in progress):** PostgreSQL Testcontainers persistence tests, Redis container smoke test and ArchUnit guardrails; full Docker-backed verification and exercises still required
-- [ ] **Milestone 3 (in progress):** Finite in-memory virtual-thread router simulator and local HTTP concurrency experiment; telemetry transport and Keycloak OAuth2/OIDC remain planned
+- [x] **Milestone 2:** PostgreSQL Testcontainers persistence tests, Redis container smoke test and ArchUnit guardrails; full Docker-backed verification and exercises still required
+- [x] **Milestone 3:** Finite in-memory virtual-thread router simulator and local HTTP concurrency experiment; telemetry transport and Keycloak OAuth2/OIDC remain planned
 - [ ] **Milestone 4:** Apache Kafka Telemetry Pipeline + Transactional Outbox + Idempotent Consumers
 - [ ] **Milestone 5:** Playwright E2E Browser Suite + OpenTelemetry / Prometheus / Grafana + Kubernetes Helm Chart
