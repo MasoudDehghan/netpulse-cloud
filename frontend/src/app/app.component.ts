@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { DeviceFleetStore } from './core/services/device-fleet.store';
 import { DeviceStatus } from './core/models/device.model';
+import { AuthService } from './core/auth/auth.service';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 
 @Component({
   selector: 'np-root',
@@ -13,11 +14,25 @@ import { DeviceStatus } from './core/models/device.model';
           <h1>NetPulse Cloud</h1>
           <p class="subtitle">Multi-Vendor Network Inventory &amp; Real-Time Telemetry Console</p>
         </div>
-        <div class="availability-pill">
-          Fleet Availability: <strong>{{ store.availabilityPct() }}%</strong>
-        </div>
+        @if (auth.authenticated()) {
+          <div class="session-actions">
+            <div class="availability-pill">Fleet Availability: <strong>{{ store.availabilityPct() }}%</strong></div>
+            <button type="button" (click)="auth.logout()">Sign out</button>
+          </div>
+        }
       </header>
 
+      @if (!auth.ready()) {
+        <p>Initializing secure sign-in…</p>
+      } @else if (auth.error(); as authError) {
+        <div class="banner-warn">{{ authError }}</div>
+      } @else if (!auth.authenticated()) {
+        <section class="sign-in">
+          <h2>Sign in to your fleet</h2>
+          <p>Use your local Keycloak account to access the device inventory.</p>
+          <button type="button" (click)="auth.login()">Sign in with Keycloak</button>
+        </section>
+      } @else {
       <section class="kpi-grid">
         <div class="kpi-card">
           <span class="label">Total Fleet</span>
@@ -84,6 +99,7 @@ import { DeviceStatus } from './core/models/device.model';
           </tbody>
         </table>
       </section>
+      }
     </div>
   `,
   styles: [`
@@ -91,6 +107,10 @@ import { DeviceStatus } from './core/models/device.model';
     .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
     h1 { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; }
     .subtitle { margin: 4px 0 0; color: var(--np-muted); font-size: 0.9rem; }
+    .session-actions { display: flex; align-items: center; gap: 12px; }
+    .session-actions button, .sign-in button { color: white; background: #334e71; border: 1px solid #59789a; border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+    .sign-in { background: var(--np-surface); border: 1px solid var(--np-border); border-radius: 10px; padding: 24px; }
+    .sign-in p { color: var(--np-muted); }
     .availability-pill { background: var(--np-surface); border: 1px solid var(--np-border); padding: 8px 14px; border-radius: 8px; font-size: 0.9rem; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
     .kpi-card { background: var(--np-surface); border: 1px solid var(--np-border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
@@ -114,6 +134,7 @@ import { DeviceStatus } from './core/models/device.model';
 })
 export class AppComponent implements OnInit {
   readonly store = inject(DeviceFleetStore);
+  readonly auth = inject(AuthService);
   readonly statusFilters: Array<DeviceStatus | 'ALL'> = [
     'ALL',
     'HEALTHY',
@@ -123,7 +144,8 @@ export class AppComponent implements OnInit {
     'MAINTENANCE'
   ];
 
-  ngOnInit(): void {
-    this.store.loadFleet('ALL');
+  async ngOnInit(): Promise<void> {
+    await this.auth.initialize();
+    if (this.auth.authenticated()) this.store.loadFleet('ALL');
   }
 }

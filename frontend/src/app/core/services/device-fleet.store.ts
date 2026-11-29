@@ -1,5 +1,5 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject, signal, computed } from '@angular/core';
 import { Device, DevicePage, DeviceStatus, FleetSummary } from '../models/device.model';
 
 @Injectable({ providedIn: 'root' })
@@ -38,7 +38,7 @@ export class DeviceFleetStore {
     }
 
     this.http.get<DevicePage>(this.apiBase, { params }).subscribe({
-      next: (page) => {
+      next: (page: { items: any; }) => {
         this.devices.set(page.items);
         this.loading.set(false);
       },

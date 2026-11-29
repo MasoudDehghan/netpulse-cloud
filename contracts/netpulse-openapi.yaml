@@ -17,6 +17,11 @@ tags:
   - name: Devices
     description: Multi-vendor router & satellite terminal inventory operations
 
+# All device endpoints require an access token. OPERATOR and ADMIN can read;
+# only ADMIN can modify devices. Enforced by Spring Security, not OpenAPI alone.
+security:
+  - bearerAuth: []
+
 paths:
   /api/v1/devices:
     post:
@@ -165,6 +170,11 @@ paths:
                 $ref: '#/components/schemas/ProblemDetailResponse'
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     DeviceVendorDto:
       type: string
@@ -217,7 +227,7 @@ components:
           minLength: 1
           maxLength: 64
           example: 17.12.03
-    
+
     UpdateDeviceStatusRequest:
       type: object
       required:

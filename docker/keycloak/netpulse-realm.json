@@ -1,0 +1,67 @@
+{
+  "realm": "netpulse",
+  "enabled": true,
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      {"name": "OPERATOR", "description": "Read device inventory"},
+      {"name": "ADMIN", "description": "Read and modify device inventory"}
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "netpulse-api",
+      "name": "NetPulse API audience",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false
+    },
+    {
+      "clientId": "netpulse-ui",
+      "name": "NetPulse local Angular UI",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:4200/"],
+      "webOrigins": ["http://localhost:4200"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/"
+      },
+      "defaultClientScopes": ["profile", "email", "roles", "web-origins"],
+      "protocolMappers": [
+        {
+          "name": "netpulse-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "netpulse-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "operator", "enabled": true, "email": "operator@example.test", "emailVerified": true,
+      "firstName": "Local", "lastName": "Operator",
+      "credentials": [{"type": "password", "value": "operator-dev-only", "temporary": false}],
+      "realmRoles": ["OPERATOR"]
+    },
+    {
+      "username": "admin", "enabled": true, "email": "admin@example.test", "emailVerified": true,
+      "firstName": "Local", "lastName": "Admin",
+      "credentials": [{"type": "password", "value": "admin-dev-only", "temporary": false}],
+      "realmRoles": ["ADMIN"]
+    }
+  ]
+}

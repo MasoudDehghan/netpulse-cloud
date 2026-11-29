@@ -30,6 +30,11 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: false
 
+netpulse:
+  security:
+    issuer: ${NETPULSE_OIDC_ISSUER:http://localhost:8180/realms/netpulse}
+    audience: ${NETPULSE_OIDC_AUDIENCE:netpulse-api}
+
 server:
   port: ${SERVER_PORT:8080}
   shutdown: graceful
