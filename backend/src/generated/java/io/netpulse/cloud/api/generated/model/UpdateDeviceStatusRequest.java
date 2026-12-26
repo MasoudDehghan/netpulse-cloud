@@ -19,7 +19,7 @@ import jakarta.annotation.Generated;
  * UpdateDeviceStatusRequest
  */
 
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2026-11-29T17:05:31.659553300+03:30[Asia/Tehran]", comments = "Generator version: 7.11.0")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2026-12-01T14:36:58.160728300+03:30[Asia/Tehran]", comments = "Generator version: 7.11.0")
 public class UpdateDeviceStatusRequest {
 
   private DeviceStatusDto status;

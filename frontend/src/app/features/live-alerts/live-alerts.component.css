@@ -1,0 +1,4 @@
+.alert-card { background: var(--np-surface); border: 1px solid var(--np-border); border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+.alert-card h2 { font-size: 1rem; margin: 0; }
+.alert-card small, .alert-card p { color: var(--np-muted); font-weight: normal; }
+.alert-card div { padding: 4px 0; overflow-wrap: anywhere; }

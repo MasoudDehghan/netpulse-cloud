@@ -1,11 +1,13 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { Device, DevicePage, DeviceStatus, FleetSummary } from '../models/device.model';
+import { ApiUrlService } from '../config/api-url.service';
+
 
 @Injectable({ providedIn: 'root' })
 export class DeviceFleetStore {
   private readonly http = inject(HttpClient);
-  private readonly apiBase = 'http://localhost:8080/api/v1/devices';
+  private readonly apiBase = inject(ApiUrlService).build('/api/v1/devices');
 
   readonly devices = signal<Device[]>([]);
   readonly summary = signal<FleetSummary>({

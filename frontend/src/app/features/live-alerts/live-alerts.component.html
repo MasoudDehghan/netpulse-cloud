@@ -1,0 +1,9 @@
+<section class="alert-card" aria-live="polite">
+  <h2>Live CPU alerts <small>({{ status() }})</small></h2>
+  <p>Best-effort live view; alerts are not saved or replayed.</p>
+  @for (alert of alerts(); track $index) {
+    <div><strong>{{ alert.cpuPercent }}% CPU</strong> · {{ alert.deviceId }} · {{ alert.recordedAt }}</div>
+  } @empty {
+    <div>No live alerts received in this session.</div>
+  }
+</section>

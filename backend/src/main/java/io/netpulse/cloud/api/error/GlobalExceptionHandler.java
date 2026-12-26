@@ -2,6 +2,7 @@ package io.netpulse.cloud.api.error;
 
 import io.netpulse.cloud.domain.exception.DeviceAlreadyExistsException;
 import io.netpulse.cloud.domain.exception.DeviceNotFoundException;
+import io.netpulse.cloud.domain.exception.TelemetryPublishException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -28,6 +29,15 @@ public class GlobalExceptionHandler {
         problem.setProperty("errorCode", "DEVICE_ALREADY_EXISTS");
         problem.setProperty("conflictField", ex.getConflictField());
         problem.setProperty("timestamp", OffsetDateTime.now(ZoneOffset.UTC));
+        return problem;
+    }
+
+    @ExceptionHandler(TelemetryPublishException.class)
+    public ProblemDetail handleTelemetryFailure(TelemetryPublishException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+                "Telemetry could not be confirmed; delivery may be uncertain.");
+        problem.setTitle("Telemetry Unavailable");
+        problem.setProperty("errorCode", "TELEMETRY_UNAVAILABLE");
         return problem;
     }
 

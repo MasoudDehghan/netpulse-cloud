@@ -169,6 +169,54 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProblemDetailResponse'
 
+  /api/v1/telemetry:
+    post:
+      tags: [Telemetry]
+      operationId: publishTelemetry
+      summary: Publish a CPU reading for a registered device (admin only)
+      description: A 202 response confirms Kafka producer acknowledgement, not alert processing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishTelemetryRequest'
+      responses:
+        '202':
+          description: Broker acknowledged the event
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelemetryAcceptedResponse'
+        '400':
+          description: Invalid reading
+        '401':
+          description: Missing or invalid bearer token
+        '403':
+          description: Administrator role required
+        '404':
+          description: Device not found
+        '503':
+          description: Broker unavailable or acknowledgement timed out; delivery may be uncertain
+
+  /api/v1/alerts/stream:
+    get:
+      tags: [TelemetryStream]
+      operationId: streamAlerts
+      summary: Best-effort live alert stream for authorized users
+      description: Local, in-memory SSE without replay or durability; disconnects can lose alerts.
+      responses:
+        '200':
+          description: SSE stream with alert events
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '401':
+          description: Missing or invalid bearer token
+        '403':
+          description: Operator or administrator role required
+
 components:
   securitySchemes:
     bearerAuth:
@@ -176,6 +224,27 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    PublishTelemetryRequest:
+      type: object
+      required: [ deviceId, cpuPercent ]
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+        cpuPercent:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100
+
+    TelemetryAcceptedResponse:
+      type: object
+      required: [ eventId ]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+
     DeviceVendorDto:
       type: string
       enum:

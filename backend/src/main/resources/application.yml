@@ -6,6 +6,24 @@ spring:
     virtual:
       enabled: true
 
+  kafka:
+    bootstrap-servers: ${NETPULSE_KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+    consumer:
+      group-id: netpulse-alert-evaluator
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+
   datasource:
     url: ${NETPULSE_DB_URL:jdbc:postgresql://localhost:5432/netpulse}
     username: ${NETPULSE_DB_USER:netpulse}

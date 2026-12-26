@@ -39,6 +39,8 @@ public class SecurityConfiguration {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/alerts/stream").hasAnyRole("OPERATOR", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/telemetry").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/devices", "/api/v1/devices/**")
                         .hasAnyRole("OPERATOR", "ADMIN")
                         .requestMatchers("/api/v1/devices", "/api/v1/devices/**").hasRole("ADMIN")
